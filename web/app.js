@@ -78,6 +78,16 @@
     document.title = 'Timeless leaderboard for Advent of Code';
     const form = $('h-make'), inp = $('h-link'), btn = $('h-btn'), msg = $('h-msg');
     const host = location.host;
+    // the gallery under «what you get»: one screenshot, four buttons
+    const shots = document.querySelectorAll('.g-tabs [data-shot]'), gImg = $('g-img');
+    shots.forEach(b => b.addEventListener('click', () => {
+      shots.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      gImg.src = $('g-link').href = '/shots/' + b.dataset.shot + '.webp';
+      gImg.alt = b.dataset.alt;
+      track('gallery: ' + b.dataset.shot);
+    }));
+    // once the first screenshot is in, fetch the others so switching is instant
+    gImg.addEventListener('load', () => shots.forEach(b => { new Image().src = '/shots/' + b.dataset.shot + '.webp'; }), { once: true });
     // leaderboards opened in this browser before: one click back
     const recent = recentList(), rbox = $('h-recent');
     if (recent.length) {

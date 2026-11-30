@@ -23,7 +23,7 @@
 
 <!-- home page: aoc.doinga.com/ -->
 <main class="term home" id="home" hidden>
-  <div class="prompt"><span class="p-line"><span class="p-user">timeless</span>:~$ cat README</span><a class="gh-star" href="https://github.com/romanaerl/aoc-timeless" target="_blank" rel="noopener" data-gc="out: github star (home)">The code of this project is open and available on GitHub. <b>★ Give us a star!</b></a></div>
+  <div class="prompt"><span class="p-line"><span class="p-user">timeless</span>:~$ cat README</span><a class="gh-star" href="https://github.com/romanaerl/aoc-timeless" target="_blank" rel="noopener" data-gc="out: github star (home)">★ Give us a star on GitHub</a></div>
   <nav class="recent" id="h-recent" aria-label="Leaderboards you opened recently" hidden></nav>
 
   <h1><span class="gold">Timeless</span> leaderboard<br>for Advent of Code</h1>
@@ -85,9 +85,19 @@
     <h2><span class="hash">#</span> what you get</h2>
     <ul>
       <li><b>Every year since 2015</b>: the board, a breakdown of each day, a race chart, and the regular AoC score next to ours.</li>
-      <li><b>HAI.</b> Members who solve mostly with AI (heavy AI users) can be marked HAI by the leaderboard's owner. They are hidden by default and do not count in N.</li>
+      <li><b>HAI.</b> The leaderboard's owner can mark members who solve mostly with AI (heavy AI users) as HAI. By default they are hidden and do not count in N. One click on the HAI switch shows them again, and the board is recounted with them.</li>
       <li><b>Never blank.</b> If Advent of Code is slow or the key stops working, the page keeps the last data and says how old it is.</li>
     </ul>
+    <div class="gallery">
+      <a class="g-shot" id="g-link" href="/shots/board.webp" target="_blank" rel="noopener" data-gc="gallery: full size"><img id="g-img" src="/shots/board.webp" width="1560" height="1200" loading="lazy" decoding="async" alt="The board: 20 members by 12 days; each cell is the member's place that day, first places in gold"></a>
+      <div class="g-tabs" aria-label="Screens of a leaderboard page">
+        <button type="button" aria-pressed="true" data-shot="board" data-alt="The board: 20 members by 12 days; each cell is the member's place that day, first places in gold">board<small>Every day at a glance: gold is first place, brighter green is more points.</small></button>
+        <button type="button" aria-pressed="false" data-shot="day" data-alt="Day 5: each member's Δ from the first star to the second on a log scale, with points and the time of the second star">a day<small>Everyone's Δ for one day, fastest first.</small></button>
+        <button type="button" aria-pressed="false" data-shot="race" data-alt="Race chart: running points over 12 days, the top three and you in color">race<small>The running total, day by day.</small></button>
+        <button type="button" aria-pressed="false" data-shot="years" data-alt="All years: the top three of every year and your place">all years<small>The podium of every year, and your place.</small></button>
+      </div>
+    </div>
+    <p class="small muted g-note">A real leaderboard with the names replaced.</p>
   </section>
 
   <section>
@@ -104,12 +114,13 @@
   <div class="cta-again"><a class="btn" href="#make" data-gc="nav: make page (bottom)">Make a page for your leaderboard ↑</a></div>
 
   <footer><p>Timeless is a fan project, not affiliated with Advent of Code. Advent of Code is made by <a href="https://adventofcode.com/about" target="_blank" rel="noopener" data-gc="out: aoc about">Eric Wastl</a>; <a href="https://adventofcode.com/support" target="_blank" rel="noopener" data-gc="out: aoc support">please support it</a>. We do.</p>
-    <p>This project is brought to you by <a href="https://romanaerl.github.io" target="_blank" rel="noopener" data-gc="out: author">romanaerl</a>.</p></footer>
+    <p>This project is brought to you by <a href="https://romanaerl.github.io" target="_blank" rel="noopener" data-gc="out: author">romanaerl</a>.</p>
+    <p>The code of this project is open and available on <a href="https://github.com/romanaerl/aoc-timeless" target="_blank" rel="noopener" data-gc="out: github (home footer)">GitHub</a>.</p></footer>
 </main>
 
 <!-- a leaderboard: aoc.doinga.com/<id>/ -->
 <main class="term" id="app" hidden>
-  <div class="prompt"><span class="p-line"><a class="p-user home-link" href="/" title="what is Timeless" data-gc="nav: home (prompt)">timeless</a>:~$ leaderboard <span id="p-board">…</span> --year <span id="p-year">…</span><span id="p-flags"></span></span><a class="gh-star" href="https://github.com/romanaerl/aoc-timeless" target="_blank" rel="noopener" data-gc="out: github star (board)">The code of this project is open and available on GitHub. <b>★ Give us a star!</b></a></div>
+  <div class="prompt"><span class="p-line"><a class="p-user home-link" href="/" title="what is Timeless" data-gc="nav: home (prompt)">timeless</a>:~$ leaderboard <span id="p-board">…</span> --year <span id="p-year">…</span><span id="p-flags"></span></span><a class="gh-star" href="https://github.com/romanaerl/aoc-timeless" target="_blank" rel="noopener" data-gc="out: github star (board)">★ Give us a star on GitHub</a></div>
   <nav class="years" id="p-years" role="tablist" aria-label="Year"></nav>
   <nav class="views" id="p-views" role="tablist" aria-label="View"></nav>
   <div class="status" id="p-status"></div>
@@ -123,9 +134,10 @@
   </form>
   <footer>
     <p><b>Timeless scoring.</b> For each day, everyone with both stars is ranked by Δ, the time between the first and the second star. When you start does not matter. A tie goes to the earlier second star. First place gets N points, second N − 1, and so on, where N is the number of members on the leaderboard, HAI excluded. The year total is the sum over days; stars are shown for reference.</p>
-    <p><b>HAI</b> (heavy AI) marks members who solve mostly with AI; the leaderboard's owner sets it. They are left out by default and do not count in N. Click a name to mark yourself. Times are in your timezone. Keys: ← → year, Esc closes a day, : command line.</p>
+    <p><b>HAI</b> (heavy AI) marks members who solve mostly with AI; the leaderboard's owner sets it. They are left out by default and do not count in N; the HAI switch above the board shows them and recounts. Click a name to mark yourself. Times are in your timezone. Keys: ← → year, Esc closes a day, : command line.</p>
     <p><b>Joined later?</b> Solve any past day now: only your Δ counts, so you race the members who solved it back then.</p>
     <p>Data: Advent of Code private leaderboard <a id="p-aoc" href="https://adventofcode.com/leaderboard/private" target="_blank" rel="noopener" data-gc="out: aoc leaderboard (footer)">…</a>, fetched at most once per 15 minutes per year, only when someone opens that year. <a href="/" data-gc="nav: home (footer)">Why Δ, and how to make a page for your leaderboard.</a></p>
+    <p>The code of this project is open and available on <a href="https://github.com/romanaerl/aoc-timeless" target="_blank" rel="noopener" data-gc="out: github (board footer)">GitHub</a>.</p>
   </footer>
 </main>
 
