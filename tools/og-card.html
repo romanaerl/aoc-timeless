@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- The link preview image, web/og.png (1200×630). To render it again:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+       --window-size=1200,630 --screenshot=web/og.png "file://$PWD/tools/og-card.html" -->
+<html><head><meta charset="utf-8">
+<style>
+  :root { --ink:#0c0e1d; --panel:#12152a; --panel2:#181c37; --line:#272c4f; --fg:#d5d7ec; --dim:#8e93b9; --mute:#5d628c; --green:#5fe08a; --gold:#ffd75e; --silver:#aab4d8; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; background: var(--ink); color: var(--fg); font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; overflow: hidden; }
+  .frame { position: absolute; inset: 28px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); padding: 30px 44px; }
+  .bar { display: flex; gap: 8px; margin-bottom: 26px; align-items: center; }
+  .bar i { width: 12px; height: 12px; border-radius: 50%; background: var(--line); display: inline-block; }
+  .bar span { margin-left: 14px; color: var(--dim); font-size: 19px; }
+  .bar b { color: var(--green); font-weight: 400; }
+  .grid { display: grid; grid-template-columns: 1fr 438px; gap: 40px; align-items: start; }
+  h1 { font-size: 86px; line-height: 1; color: var(--gold); letter-spacing: -2px; }
+  h1 .m { color: var(--fg); }
+  .sub { margin-top: 22px; font-size: 25px; line-height: 1.4; color: var(--fg); }
+  .sub em { color: var(--gold); font-style: normal; }
+  .tags { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .tags span { border: 1px solid var(--line); background: var(--panel2); color: var(--dim); border-radius: 8px; padding: 6px 12px; font-size: 18px; }
+  .tags span b { color: var(--green); font-weight: 400; }
+  .table { border: 1px solid var(--line); border-radius: 12px; background: var(--ink); padding: 16px 18px; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .row { display: grid; grid-template-columns: 70px 92px 92px 92px 44px; gap: 6px; padding: 5px 0; white-space: nowrap; }
+  .row span:nth-child(n+2) { text-align: right; }
+  .h { color: var(--mute); border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 4px; }
+  .g { color: var(--gold); } .gr { color: var(--green); } .d { color: var(--mute); }
+  .note { margin-top: 12px; color: var(--dim); font-size: 15px; line-height: 1.45; white-space: normal; }
+  .foot { position: absolute; left: 44px; right: 44px; bottom: 30px; display: flex; justify-content: space-between; align-items: baseline; }
+  .url { font-size: 40px; color: var(--green); font-weight: 700; }
+  .url span { color: var(--dim); font-weight: 400; font-size: 22px; margin-left: 14px; }
+  .free { font-size: 18px; color: var(--dim); }
+</style></head>
+<body>
+  <div class="frame">
+    <div class="bar"><i></i><i></i><i></i><span><b>timeless</b>:~$ leaderboard --rank-by Δ</span></div>
+    <div class="grid">
+      <div>
+        <h1>Δ <span class="m">=</span> ★2 <span class="m">−</span> ★1</h1>
+        <p class="sub">Your private Advent of Code leaderboard, ranked by <em>how fast you solve part two</em> once part one is done.</p>
+        <div class="tags">
+          <span><b>✓</b> any time zone</span>
+          <span><b>✓</b> any year · play retro</span>
+          <span><b>✓</b> your board as it is</span>
+        </div>
+      </div>
+      <div class="table">
+        <div class="row h"><span>day 5</span><span>★1</span><span>★2</span><span>Δ</span><span>pts</span></div>
+        <div class="row"><span>owl</span><span>07:12:40</span><span>07:15:02</span><span class="g">00:02:22</span><span class="gr">+5</span></div>
+        <div class="row"><span>marta</span><span>05:21:10</span><span>05:31:55</span><span>00:10:45</span><span class="gr">+4</span></div>
+        <div class="row"><span>kirill</span><span>21:02:00</span><span>22:44:31</span><span>01:42:31</span><span class="gr">+3</span></div>
+        <div class="row d"><span>lambda</span><span>06:40:00</span><span>—</span><span>—</span><span>0</span></div>
+        <p class="note">Marta finished part one first. Owl solved part two fastest, so owl wins the day.</p>
+      </div>
+    </div>
+    <div class="foot">
+      <div class="url">aoc.doinga.com<span>open source on GitHub</span></div>
+      <div class="free">free · no accounts · no cookies</div>
+    </div>
+  </div>
+</body></html>

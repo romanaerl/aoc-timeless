@@ -13,10 +13,10 @@ We love Advent of Code and its private leaderboards. Timeless adds one more scor
 
 | Folder | What is in it |
 |---|---|
-| `web/` | `index.html` (the home page and the leaderboard page in one file), `app.js` (the screens), `score.js` (the scoring rules, one pure function), `style.css`. On the server it lives in `/srv/static-sites/aoc`. |
+| `web/` | `index.html` (the home page and the leaderboard page in one file), `app.js` (the screens), `score.js` (the scoring rules, one pure function), `style.css`, `og.png` (the link preview image). On the server it lives in `/srv/static-sites/aoc`. |
 | `server/` | `aoc_api.py`, a service on the Python standard library, listening on `127.0.0.1:8720` behind nginx. Also `aoc-api.service` (systemd), `install.sh`, `nginx-aoc.conf`, and `defaults.json` (default HAI per leaderboard number). `defaults.json` is empty in the repository: the real marks are kept on the server. |
 | `tests/` | `score.test.js` checks that totals and daily points for 2020–2025 match the old PHP page point for point. `test_api.py` tests the service against a fake AoC. `fixtures/` holds anonymized JSON of a real leaderboard for 2020–2025: names are replaced with «Elf NN», member and leaderboard numbers are made up (the leaderboard is 200303) with their order kept, and star times are real. `hai.json` lists that leaderboard's HAI per year. |
-| `tools/` | `php_expected.php` (took the expected totals from the old PHP page once), `fake_aoc.py` (a fake AoC for development). |
+| `tools/` | `php_expected.php` (took the expected totals from the old PHP page once), `fake_aoc.py` (a fake AoC for development), `og-card.html` (the source of `og.png`; how to render it is in the file). |
 
 The browser computes the points. The service only fetches data from AoC and keeps the last good answer.
 
