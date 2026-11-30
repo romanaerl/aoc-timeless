@@ -35,7 +35,7 @@ Command line (run as the service user):
   aoc_api.py manage-token BOARD        new manage token for a board
   aoc_api.py token                     new admin token
   aoc_api.py hai BOARD YEAR [ID ...]
-  aoc_api.py user-agent "aoc-board (contact …)"
+  aoc_api.py user-agent "github.com/you/your-copy by you@example.com"
   aoc_api.py remove BOARD
   aoc_api.py status
 """
@@ -65,7 +65,7 @@ CREATE_PER_HOUR = 30            # and at most 30 per hour in total
 MAX_BOARDS = 2000
 CLAIM_TTL = 10 * 60             # a re-pasted link can be exchanged for a new manage link within 10 minutes
 MAX_BODY = 4096
-DEFAULT_UA = 'aoc-board/1.0 (private leaderboard viewer)'
+DEFAULT_UA = 'github.com/romanaerl/aoc-timeless (Timeless leaderboard viewer)'   # AoC asks for the maintainer's contact; set your own with `user-agent`
 HERE = os.path.dirname(os.path.abspath(__file__))
 LINK_RE = re.compile(r'/private/view/(\d{1,12})(?:\.json)?/?\?(?:[^#\s]*&)?view_key=([A-Za-z0-9_-]{4,128})')
 

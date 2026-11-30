@@ -33,6 +33,14 @@ For each day, take everyone who has the second star and sort by Δ, the time fro
 
 Each leaderboard and year is fetched from AoC at most once per 15 minutes, and only when someone opens it. Requests to AoC go one at a time, at least one second apart. New links on the home page: one per 30 seconds per address, at most 30 per hour in total. A failed fetch never overwrites the cache. The page shows the last data and a banner with the reason.
 
+### Automation guidelines
+
+Timeless follows the [automation guidelines](https://www.reddit.com/r/adventofcode/wiki/faqs/automation) of the r/adventofcode community wiki:
+
+- **Throttled.** Each leaderboard and year is requested at most once per 15 minutes (`MIN_INTERVAL` in `server/aoc_api.py`), and only when someone opens it. Requests go one at a time, at least one second apart (`AOC_SPACING`).
+- **Cached.** Every answer is kept on disk and served from there; a failed request never replaces it. Timeless never downloads puzzle inputs or puzzle text.
+- **User-Agent with a contact.** By default it is `github.com/romanaerl/aoc-timeless (Timeless leaderboard viewer)` (`DEFAULT_UA`). The running site adds the maintainer's contact on the server with `aoc_api.py user-agent`. If you run your own copy, put your own contact there, since you are the one sending the requests.
+
 ### Analytics
 
 GoatCounter, site `aocdoinga` (https://aocdoinga.goatcounter.com), with no cookies. `count.v5.js` (with `integrity`) in `index.html` counts views of `/` and `/<number>/` by itself. `app.js` sends every action as an event through `track(path, how)`: year, view, day, HAI, «me», commands, creating a page, the manage link, the member's cookie, links, the banners shown.
@@ -73,5 +81,5 @@ The service runs on the server behind aoc.doinga.com.
 - **Who pushes to `production`.** Only the maintainer, with release tooling kept outside this repository. A manual run of the workflow on `production` redeploys the commit that is already there.
 - **By hand:** `AOC_HOST=user@host bash server/update_service.sh`. To add a leaderboard from a terminal: `AOC_HOST=user@host bash server/update_service.sh add`.
 - **Admin:** `bash install.sh token` prints the admin token. It works as a manage link for any leaderboard (`/<number>/#manage=<token>`) and opens `GET /api/status`. To issue a new manage link for one leaderboard: `sudo -u aocapi python3 /opt/aoc-api/aoc_api.py manage-token <number>`.
-- **User-Agent:** AoC asks automated clients to leave a contact: `… aoc_api.py user-agent "aoc-timeless (+https://aoc.doinga.com)"`.
+- **User-Agent:** AoC asks automated clients to name whoever maintains them: `… aoc_api.py user-agent "github.com/romanaerl/aoc-timeless by <contact>"`. The contact stays in the server settings, not in git. `install.sh status` shows the current value.
 - **Logs:** `sudo journalctl -u aoc-api -n 100`. Status: `bash install.sh status`.
