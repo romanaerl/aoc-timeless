@@ -89,13 +89,14 @@
       <li><b>Never blank.</b> If Advent of Code is slow or the key stops working, the page keeps the last data and says how old it is.</li>
     </ul>
     <div class="gallery">
-      <a class="g-shot" id="g-link" href="/shots/board.webp" target="_blank" rel="noopener" data-gc="gallery: full size"><img id="g-img" src="/shots/board.webp" width="1560" height="1200" loading="lazy" decoding="async" alt="The board: 20 members by 12 days; each cell is the member's place that day, first places in gold"></a>
-      <div class="g-tabs" aria-label="Screens of a leaderboard page">
-        <button type="button" aria-pressed="true" data-shot="board" data-alt="The board: 20 members by 12 days; each cell is the member's place that day, first places in gold">board<small>Every day at a glance: gold is first place, brighter green is more points.</small></button>
-        <button type="button" aria-pressed="false" data-shot="day" data-alt="Day 5: each member's Δ from the first star to the second on a log scale, with points and the time of the second star">a day<small>Everyone's Δ for one day, fastest first.</small></button>
-        <button type="button" aria-pressed="false" data-shot="race" data-alt="Race chart: running points over 12 days, the top three and you in color">race<small>The running total, day by day.</small></button>
-        <button type="button" aria-pressed="false" data-shot="years" data-alt="All years: the top three of every year and your place">all years<small>The podium of every year, and your place.</small></button>
+      <div class="g-tabs" role="group" aria-label="Screens of a leaderboard page">
+        <button type="button" aria-pressed="true" data-shot="board" data-cap="Every day at a glance: gold is first place, brighter green is more points." data-alt="The board: 20 members by 12 days; each cell is the member's place that day, first places in gold">board</button>
+        <button type="button" aria-pressed="false" data-shot="day" data-cap="Everyone's Δ for one day, fastest first." data-alt="Day 5: each member's Δ from the first star to the second on a log scale, with points and the time of the second star">a day</button>
+        <button type="button" aria-pressed="false" data-shot="race" data-cap="The running total, day by day." data-alt="Race chart: running points over 12 days, the top three and you in color">race</button>
+        <button type="button" aria-pressed="false" data-shot="years" data-cap="The podium of every year, and your place." data-alt="All years: the top three of every year and your place">all years</button>
       </div>
+      <a class="g-shot" id="g-link" href="/shots/board.webp" target="_blank" rel="noopener" data-gc="gallery: full size"><img id="g-img" src="/shots/board.webp" width="1560" height="1200" loading="lazy" decoding="async" alt="The board: 20 members by 12 days; each cell is the member's place that day, first places in gold"></a>
+      <p class="g-cap" id="g-cap" aria-live="polite">Every day at a glance: gold is first place, brighter green is more points.</p>
     </div>
     <p class="small muted g-note">A real leaderboard with the names replaced.</p>
   </section>

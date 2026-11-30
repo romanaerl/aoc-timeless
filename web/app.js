@@ -84,6 +84,7 @@
       shots.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       gImg.src = $('g-link').href = '/shots/' + b.dataset.shot + '.webp';
       gImg.alt = b.dataset.alt;
+      $('g-cap').textContent = b.dataset.cap;
       track('gallery: ' + b.dataset.shot);
     }));
     // once the first screenshot is in, fetch the others so switching is instant
