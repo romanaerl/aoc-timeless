@@ -1,0 +1,19 @@
+name: CI
+
+# Every push to main and every pull request: the tests only. Deploying is
+# Deploy → Production, on a push to `production`.
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+jobs:
+    test:
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@v4
+            - name: Scoring matches the old PHP page (2020–2025)
+              run: node --test tests/score.test.js
+            - name: Service against a fake AoC
+              run: python3 -m unittest discover -s tests -v

@@ -1,0 +1,88 @@
+name: Deploy → Production
+
+# A push to `production` deploys aoc.doinga.com. The maintainer promotes main → production
+# with release tooling kept outside this repository.
+#  - tests first (scoring = old PHP, service against a fake AoC);
+#  - web/ → /srv/static-sites/aoc with DEPLOY_SSH_KEY (rrsync, can only write into that folder);
+#  - server/ → install.sh update with DEPLOY_SERVICE_KEY (the deploy user);
+#    the service restarts only if its code changed;
+#  - then the live page and /api/years must answer 200.
+# A missing secret fails the run: a release that silently deployed nothing would look green.
+
+on:
+    push:
+        branches: [production]
+    # A redeploy of the commit already on the branch: a manual run of this workflow
+    # on `production`. Every job refuses any other ref.
+    workflow_dispatch:
+
+concurrency:
+    group: deploy-aoc-production
+    cancel-in-progress: false
+
+jobs:
+    test:
+        if: github.ref == 'refs/heads/production'
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@v4
+            - name: Scoring matches the old PHP page (2020–2025)
+              run: node --test tests/score.test.js
+            - name: Service against a fake AoC
+              run: python3 -m unittest discover -s tests -v
+
+    deploy:
+        needs: test
+        if: github.ref == 'refs/heads/production'
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Known host
+              # the server's host keys; host names hashed (ssh-keygen -H)
+              run: |
+                  install -m 700 -d ~/.ssh
+                  cat > ~/.ssh/known_hosts <<'KH'
+                  |1|NraSvrJ0uRfm+hyjBgHXsAXNigU=|cGyRpPCYBkPHKq1B09iFEQH4Ta4= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG+S6UGc34gTyQT1WzSidZi8iIi9cqeW8UxXIXala9fM
+                  |1|dmm0/8E6HC6YkO/e15OY0PY9Z4s=|s+iIq8l68toM2SuOTCF5JbMmsnI= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG+S6UGc34gTyQT1WzSidZi8iIi9cqeW8UxXIXala9fM
+                  |1|Am48ASYof0Cf6O7QmYawkSau0Tg=|Gkh3Q0XGWM5xKVXLIQE4kBOl8f4= ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDL5bpfWERWFvCLK9xxpjY+VH/jbVgmjw4Yd67cqqo2HGdwcc9dZkpU0Ta3vpS+9GPq1QImbShQtutb88tx9iiUdo1lvccqCM2FOrPRUVn4Pgne5pzwUbuy8nQd5Dw+fRnbX0v7k+Z/48myNd6GEus6PYqGfLEpQO4ngNJjg5tNoqmZDtAoaQocav9s772nsTMH5qKK216uLjoDJ+SmAK8m+p88KN1UYXncfjKeDpRdpzjoUD0XfGQwaH9fuEQYiG5jYfTDFQb4foY5CFWQbRaKyR8ynHdMtCYqeofS7g2VgebqLYHBE1/WWQwfRE0vvZpSHu8YYgpDFac0gZ/DZ+0uLJK7ogTs3fzAm6nEqx5k2eC35cuiy03vXdcSVPmUmNaeIzwd3PhIG5DdFKE86cHwNqkgeSErQmEPaZVZS5VpgfGzVtf3H92MB3vrElh0nb/LPWgq7kl0FYnVdHPTxG9PaRrhmOB/5XzYZ6sRLsOvzhqbKtnp0BugZ+bO+HemwJs=
+                  |1|wyyTs11bJ44FtJjbZ2+rFGfQHco=|NRgFXUyIToa+1P916LpvN0VC35U= ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDL5bpfWERWFvCLK9xxpjY+VH/jbVgmjw4Yd67cqqo2HGdwcc9dZkpU0Ta3vpS+9GPq1QImbShQtutb88tx9iiUdo1lvccqCM2FOrPRUVn4Pgne5pzwUbuy8nQd5Dw+fRnbX0v7k+Z/48myNd6GEus6PYqGfLEpQO4ngNJjg5tNoqmZDtAoaQocav9s772nsTMH5qKK216uLjoDJ+SmAK8m+p88KN1UYXncfjKeDpRdpzjoUD0XfGQwaH9fuEQYiG5jYfTDFQb4foY5CFWQbRaKyR8ynHdMtCYqeofS7g2VgebqLYHBE1/WWQwfRE0vvZpSHu8YYgpDFac0gZ/DZ+0uLJK7ogTs3fzAm6nEqx5k2eC35cuiy03vXdcSVPmUmNaeIzwd3PhIG5DdFKE86cHwNqkgeSErQmEPaZVZS5VpgfGzVtf3H92MB3vrElh0nb/LPWgq7kl0FYnVdHPTxG9PaRrhmOB/5XzYZ6sRLsOvzhqbKtnp0BugZ+bO+HemwJs=
+                  |1|mLV2OPjau9Mh8xSErlvpmxpKw5Q=|IztRYmxZ2r7Ot4tO7ub3fsR04F8= ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBDHW7ot2KwzUlIRBRPhpBWnEEWJX4zHE7zx7wAN+j5qPIA/9WwJpSAKbbj0ZjKoT1CMlwv/g+YHTEIArTn72BHM=
+                  |1|S8ikGLbEAiozpFlRdRkgYNyfc8A=|a+wFIsv72WMQMdCyRUreM2VFMMw= ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBDHW7ot2KwzUlIRBRPhpBWnEEWJX4zHE7zx7wAN+j5qPIA/9WwJpSAKbbj0ZjKoT1CMlwv/g+YHTEIArTn72BHM=
+                  KH
+
+            - name: Upload the page
+              env:
+                  KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+                  HOST: ${{ secrets.DEPLOY_HOST }}
+                  USER: ${{ secrets.DEPLOY_USER }}
+              run: |
+                  if [ -z "$KEY" ] || [ -z "$HOST" ] || [ -z "$USER" ]; then echo "::error::DEPLOY_SSH_KEY, DEPLOY_HOST or DEPLOY_USER secret is missing: nothing was deployed (see README)"; exit 1; fi
+                  printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+                  rsync -rlt --delete --checksum -e "ssh -F /dev/null -i $HOME/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes" web/ "$USER@$HOST:/"
+
+            - name: Update the aoc-api service
+              env:
+                  KEY: ${{ secrets.DEPLOY_SERVICE_KEY }}
+                  HOST: ${{ secrets.DEPLOY_HOST }}
+                  SERVICE_USER: ${{ secrets.DEPLOY_SERVICE_USER }}
+              run: |
+                  if [ -z "$KEY" ]; then echo "::error::DEPLOY_SERVICE_KEY secret is missing: the page is new, aoc-api was not updated (see README)"; exit 1; fi
+                  USER="${SERVICE_USER:-deploy}"
+                  printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/service && chmod 600 ~/.ssh/service
+                  if ! ssh-keygen -y -f ~/.ssh/service > /dev/null 2>&1; then
+                      echo "::error::DEPLOY_SERVICE_KEY is not a private key without a passphrase"; exit 1
+                  fi
+                  S="ssh -F /dev/null -i $HOME/.ssh/service -o IdentitiesOnly=yes -o BatchMode=yes"
+                  D="/tmp/aoc-server-$GITHUB_RUN_ID"
+                  $S "$USER@$HOST" "rm -rf $D && mkdir -p $D"
+                  scp -q -F /dev/null -i ~/.ssh/service -o IdentitiesOnly=yes -o BatchMode=yes \
+                      server/aoc_api.py server/defaults.json server/install.sh server/aoc-api.service "$USER@$HOST:$D/"
+                  $S "$USER@$HOST" "cd $D && bash install.sh update; rc=\$?; rm -rf $D; exit \$rc"
+
+            - name: Check the live site
+              run: |
+                  page=$(curl -s -o /dev/null -w '%{http_code}' https://aoc.doinga.com/)
+                  api=$(curl -s -o /dev/null -w '%{http_code}' https://aoc.doinga.com/api/years)
+                  echo "page → $page, /api/years → $api (expect 200 and 200)"
+                  [ "$page" = 200 ] && [ "$api" = 200 ]

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Timeless leaderboard for Advent of Code</title>
+<meta name="description" content="Timeless: your private Advent of Code leaderboard, ranked by the time from your first star to your second. Any time zone, any year, even years later.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffd75e' d='M8 1l2 4.6 5 .5-3.8 3.3 1.1 4.9L8 11.8 3.7 14.3l1.1-4.9L1 6.1l5-.5z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- home page: aoc.doinga.com/ -->
+<main class="term home" id="home" hidden>
+  <div class="prompt"><span class="p-line"><span class="p-user">timeless</span>:~$ cat README</span><a class="gh-star" href="https://github.com/romanaerl/aoc-timeless" target="_blank" rel="noopener" data-gc="out: github star (home)">The code of this project is open and available on GitHub. <b>★ Give us a star!</b></a></div>
+
+  <h1><span class="gold">Timeless</span> leaderboard<br>for Advent of Code</h1>
+  <p class="lede">We love Advent of Code and its private leaderboards. Timeless ranks yours by one thing: how fast you solve part two once part one is done. So the time of the day when you started the daily puzzle does not matter, and neither does the year.</p>
+
+  <ul class="hl" aria-label="Timeless in short">
+    <li><b>Δ = ★2 − ★1</b>Each day is ranked by the time from your first star to your second. The time of day when you started the daily puzzle does not matter.</li>
+    <li><b>Any time zone</b>Breakfast in Tokyo, midnight in Lisbon, after the kids are asleep: the same race for everyone.</li>
+    <li><b>Any year: play retro</b>Join a leaderboard and play its 2019 day by day, against the people who solved it back then.</li>
+    <li><b>Your leaderboard as it is</b>Same members, same stars, every year since 2015. The regular AoC score stays next to ours.</li>
+  </ul>
+
+  <section id="make" class="cta">
+    <h2><span class="hash">#</span> make a page for your leaderboard</h2>
+    <p>Own a private leaderboard? Copy its <b>Read Only Link</b> from the Leaderboard page on Advent of Code, paste it here and get <code>aoc.doinga.com/&lt;number&gt;/</code> to share with your group.</p>
+    <form class="make" id="h-make" autocomplete="off">
+      <input id="h-link" type="url" inputmode="url" spellcheck="false" placeholder="https://adventofcode.com/2025/leaderboard/private/view/…?view_key=…" aria-label="Read-only link to your private leaderboard">
+      <button type="submit" id="h-btn">Create</button>
+    </form>
+    <div class="h-msg" id="h-msg" aria-live="polite"></div>
+    <details class="how">
+      <summary data-gc="make: where is the read-only link">Where do I get the read-only link?</summary>
+      <ol>
+        <li>Log in at <a href="https://adventofcode.com/" target="_blank" rel="noopener" data-gc="out: aoc home">adventofcode.com</a> as the owner of the leaderboard and open <b>Leaderboard</b>.</li>
+        <li>Find the section <b>Your Private Leaderboard</b>. Under «Anyone can view your private leaderboard» there is a <b>Read Only Link</b>. Copy it. It looks like<br><code class="wrap">https://adventofcode.com/2025/leaderboard/private/view/123456?view_key=ab12cd34</code></li>
+        <li>Paste it above. The link is your authorization: only the owner can make one, so it is what lets you create the page. We check it with Advent of Code once, and the page is ready.</li>
+      </ol>
+      <p class="small muted">The key stopped working? Paste a fresh read-only link and the page comes back. Lost your manage link? Paste the read-only link again and you get a button for a new one; the old one stops working. The read-only link shows the same leaderboard your members already see on AoC and does not open anyone's account.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2><span class="hash">#</span> why Δ</h2>
+    <p>Every puzzle unlocks at midnight US Eastern time, 05:00 UTC, and the AoC leaderboard counts who got each star first. That is a great race if midnight in New York suits you. For the rest of the world it is early morning, lunch or bedtime, and a year later it is whenever you find the time.</p>
+    <p>For each member and each day, Advent of Code gives exactly two moments: the <span class="silver">first star</span> and the <span class="gold">second star</span>. The first star says when you finished part one, whenever that was; by then you may have worked on the puzzle for nine hours. That is where <b>Δ</b> starts, and it stops when you get the second star. Δ is the time you spent on part two, and that is what we rank by.</p>
+    <div class="example" aria-label="Example: day 5, five members">
+      <div class="ex-h"><span>day 5</span><span>★1</span><span>★2</span><span>Δ</span><span>points</span></div>
+      <div><span>owl</span><span>07:12:40</span><span>07:15:02</span><span class="gold">00:02:22</span><span class="green">+5</span></div>
+      <div><span>marta</span><span>05:21:10</span><span>05:31:55</span><span>00:10:45</span><span class="green">+4</span></div>
+      <div><span>kirill</span><span>21:02:00</span><span>22:44:31</span><span>01:42:31</span><span class="green">+3</span></div>
+      <div class="dim"><span>lambda</span><span>06:40:00</span><span>—</span><span>—</span><span>0</span></div>
+      <div class="dim"><span>idle</span><span>—</span><span>—</span><span>—</span><span>0</span></div>
+      <p class="small">Marta finished part one first, but owl's part two took 2 minutes 22 seconds, so owl wins the day. Kirill got to it in the evening and still beats lambda, who never finished part two.</p>
+    </div>
+    <ul>
+      <li><b>Points.</b> First place on a day gets N points, second N − 1, and so on. N is the number of members on the leaderboard. A tie goes to whoever got the second star earlier. The year total is the sum over days.</li>
+      <li><b>Fine print.</b> Δ is clock time, and it starts the moment part one is accepted. To do well here, be ready to start part two right away and see it through. That is worth remembering, and probably the only catch of this kind of ranking. If you know part two in advance, your Δ shrinks; among friends that is fine.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="hash">#</span> play retro</h2>
+    <p>Advent of Code keeps every year since 2015 open, and private leaderboards keep every year too. Join a friend's leaderboard (its owner shares the join code), pick a year, and solve day 1. Because only Δ counts, your result stands next to the ones the members posted back then: a race, day by day, with people who solved it years ago.</p>
+    <p>It works both ways: the board is retrospective for everyone. When a new member joins, every year is recounted. N grows, and the newcomer can take a place on any day, years later, and move the others down.</p>
+    <p>Click your name on the board to mark yourself and follow your line on the race chart.</p>
+  </section>
+
+  <section>
+    <h2><span class="hash">#</span> what you get</h2>
+    <ul>
+      <li><b>Every year since 2015</b>: the board, a breakdown of each day, a race chart, and the regular AoC score next to ours.</li>
+      <li><b>HAI.</b> Members who solve mostly with AI (heavy AI users) can be marked HAI by the leaderboard's owner. They are hidden by default and do not count in N.</li>
+      <li><b>Never blank.</b> If Advent of Code is slow or the key stops working, the page keeps the last data and says how old it is.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="hash">#</span> what this site keeps</h2>
+    <ul>
+      <li>The read-only key of each leaderboard, and the last copy of each year Advent of Code gave us. No accounts, no cookies.</li>
+      <li>Visits and clicks are counted with <a href="https://www.goatcounter.com" target="_blank" rel="noopener" data-gc="out: goatcounter">GoatCounter</a>, which sets no cookies and stores nothing on your device. It gets the page address and which button was pressed, never a link, key, cookie or name.</li>
+      <li>We ask Advent of Code at most once per 15 minutes per year, and only when someone opens that year.</li>
+      <li>Pages are not listed anywhere and not indexed, but anyone with the address can see one.</li>
+    </ul>
+  </section>
+
+  <div class="cta-again"><a class="btn" href="#make" data-gc="nav: make page (bottom)">Make a page for your leaderboard ↑</a></div>
+
+  <footer><p>Timeless is a fan project, not affiliated with Advent of Code. Advent of Code is made by <a href="https://adventofcode.com/about" target="_blank" rel="noopener" data-gc="out: aoc about">Eric Wastl</a>; please support it. We do.</p></footer>
+</main>
+
+<!-- a leaderboard: aoc.doinga.com/<id>/ -->
+<main class="term" id="app" hidden>
+  <div class="prompt"><span class="p-line"><a class="p-user home-link" href="/" title="what is Timeless" data-gc="nav: home (prompt)">timeless</a>:~$ leaderboard <span id="p-board">…</span> --year <span id="p-year">…</span><span id="p-flags"></span></span><a class="gh-star" href="https://github.com/romanaerl/aoc-timeless" target="_blank" rel="noopener" data-gc="out: github star (board)">The code of this project is open and available on GitHub. <b>★ Give us a star!</b></a></div>
+  <nav class="years" id="p-years" role="tablist" aria-label="Year"></nav>
+  <nav class="views" id="p-views" role="tablist" aria-label="View"></nav>
+  <div class="status" id="p-status"></div>
+  <div id="p-manage"></div>
+  <div id="p-banner" role="status"></div>
+  <div id="p-main"><div class="empty">loading…</div></div>
+  <div class="cmd-out" id="p-out" aria-live="polite"></div>
+  <form class="cmd" id="p-cmd" autocomplete="off">
+    <label for="p-in" class="p-user">timeless:~$</label>
+    <input id="p-in" type="text" spellcheck="false" autocapitalize="off" placeholder="help">
+  </form>
+  <footer>
+    <p><b>Timeless scoring.</b> For each day, everyone with both stars is ranked by Δ, the time between the first and the second star. When you start does not matter. A tie goes to the earlier second star. First place gets N points, second N − 1, and so on, where N is the number of members on the leaderboard, HAI excluded. The year total is the sum over days; stars are shown for reference.</p>
+    <p><b>HAI</b> (heavy AI) marks members who solve mostly with AI; the leaderboard's owner sets it. They are left out by default and do not count in N. Click a name to mark yourself. Times are in your timezone. Keys: ← → year, Esc closes a day, : command line.</p>
+    <p><b>Joined later?</b> Solve any past day now: only your Δ counts, so you race the members who solved it back then.</p>
+    <p>Data: Advent of Code private leaderboard <a id="p-aoc" href="https://adventofcode.com/leaderboard/private" target="_blank" rel="noopener" data-gc="out: aoc leaderboard (footer)">…</a>, fetched at most once per 15 minutes per year, only when someone opens that year. <a href="/" data-gc="nav: home (footer)">Why Δ, and how to make a page for your leaderboard.</a></p>
+  </footer>
+</main>
+
+<noscript><p style="padding:20px;font-family:monospace;color:#d5d7ec">This page needs JavaScript.</p></noscript>
+<!-- GoatCounter: no cookies. It counts the page view; app.js counts every action as an event. -->
+<script id="gc" data-goatcounter="https://aocdoinga.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
+<script src="/score.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

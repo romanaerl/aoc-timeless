@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.tmp
+# local development state (keys, cookies, cache) never goes into git
+/dev/
+/state/
+/cache/

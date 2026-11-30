@@ -1,0 +1,30 @@
+[Unit]
+Description=aoc_api: Advent of Code leaderboards for aoc.doinga.com
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=aocapi
+Group=aocapi
+ExecStart=/usr/bin/python3 /opt/aoc-api/aoc_api.py serve --port 8720
+# /var/lib/aoc-api: key, cookies, token hash (0700). /var/cache/aoc-api: last good answer per year.
+StateDirectory=aoc-api
+StateDirectoryMode=0700
+CacheDirectory=aoc-api
+CacheDirectoryMode=0750
+UMask=0077
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target
