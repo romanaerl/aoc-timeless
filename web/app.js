@@ -365,16 +365,16 @@
           + '<td class="c-nm"><button class="nm-btn" data-me="' + R.m.id + '" title="' + (R.m.id === state.me ? 'unmark' : 'mark as me') + '">' + nameHtml(R.m, B) + '</button></td>'
           + '<td class="c-sc">' + R.total + '</td><td class="c-st">' + R.stars + '</td>';
         for (const d of days) {
-          const x = R.days[d], sel = state.day === d ? ' sel' : '';
+          const x = R.days[d], sel = state.day === d ? ' sel' : '', dd = ' data-day="' + d + '"';   // any cell of an open day opens that day, like its number on top
           if (d > B.open) h += '<td class="dc lock' + sel + '">·</td>';
-          else if (x && x.pts) h += '<td class="dc ' + (x.place === 1 ? 'p1' : 'pts') + sel + '" style="--a:' + (0.12 + 0.55 * x.pts / sc.N).toFixed(2) + '" title="day ' + d + ' · place ' + x.place + ' · +' + x.pts + ' · Δ ' + fmtD(x.delta) + '">' + x.place + '</td>';
-          else if (x) h += '<td class="dc half' + sel + '" title="day ' + d + ' · first star only">◦</td>';
-          else h += '<td class="dc none' + sel + '">·</td>';
+          else if (x && x.pts) h += '<td class="dc ' + (x.place === 1 ? 'p1' : 'pts') + sel + '"' + dd + ' style="--a:' + (0.12 + 0.55 * x.pts / sc.N).toFixed(2) + '" title="day ' + d + ' · place ' + x.place + ' · +' + x.pts + ' · Δ ' + fmtD(x.delta) + '">' + x.place + '</td>';
+          else if (x) h += '<td class="dc half' + sel + '"' + dd + ' title="day ' + d + ' · first star only">◦</td>';
+          else h += '<td class="dc none' + sel + '"' + dd + ' title="day ' + d + '">·</td>';
         }
         h += '<td class="c-aoc">' + (R.aoc || 0) + '</td></tr>';
       }
       h += '</tbody></table></div>';
-      h += '<div class="legend-grid"><span><i style="background:var(--gold)"></i>1st place of the day</span><span><i style="background:rgb(95 224 138 / .55)"></i>brighter = more points; number = place</span><span><i style="border:1px solid var(--silver)"></i>◦ first star only</span><span>click a day for the breakdown · AoC = regular AoC local score, for comparison</span></div>';
+      h += '<div class="legend-grid"><span><i style="background:var(--gold)"></i>1st place of the day</span><span><i style="background:rgb(95 224 138 / .55)"></i>brighter = more points; number = place</span><span><i style="border:1px solid var(--silver)"></i>◦ first star only</span><span>click a day or any cell for that day’s breakdown · AoC = regular AoC local score, for comparison</span></div>';
       if (state.day && state.day <= B.open) h += renderDay(B, sc, state.day);
       return h;
     }
@@ -577,6 +577,13 @@
     }
 
     $('app').addEventListener('click', ev => {
+      const cell = ev.target.closest('td.dc[data-day]');
+      if (cell) {   // a cell of the board: the same as clicking its day number
+        const d = +cell.dataset.day; state.day = state.day !== d ? d : null;
+        track(state.day ? 'day ' + d : 'day closed', 'year ' + state.year + ' · board cell');
+        render();
+        return;
+      }
       const b = ev.target.closest('button');
       if (!b) return;
       if (b.dataset.year) {

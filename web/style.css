@@ -74,6 +74,9 @@ tr.zero td { opacity: .55; }
 .dc.none { color: var(--mute); }
 .dc.lock { color: var(--mute); opacity: .35; }
 .dc.sel { outline: 1px solid var(--gold); }
+.dc[data-day] { cursor: pointer; }
+.dc[data-day]:hover { outline: 1px solid var(--dim); }
+.dc.sel[data-day]:hover { outline-color: var(--gold); }
 .legend-grid { color: var(--dim); font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; }
 .legend-grid i { display: inline-block; width: 14px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
 .empty { color: var(--dim); padding: 14px 0; }
