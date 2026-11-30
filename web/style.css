@@ -150,6 +150,13 @@ footer p { margin: 0 0 6px; }
 .home .hl { list-style: none; padding: 0; margin: 18px 0 6px; max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .home .hl li { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--dim); font-size: 13px; line-height: 1.5; }
 .home .hl b { display: block; color: var(--gold); font-size: 15px; margin-bottom: 4px; }
+/* leaderboards opened in this browser before (localStorage), at the top of the home page */
+.home .recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 16px 0 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 13px; }
+.home .recent[hidden] { display: none; }
+.home .recent .rc { border: 1px solid var(--line); border-radius: 6px; padding: 2px 10px; background: var(--panel2); text-decoration: none; }
+.home .recent .rc:hover { border-color: var(--green); }
+.home .recent .rc .tag { white-space: nowrap; }
+.home .recent .forget { margin-left: auto; font-size: 12px; color: var(--dim); }
 .home section.cta { border: 1px solid var(--green); border-radius: 10px; background: rgb(95 224 138 / .04); padding: 2px 16px 10px; margin-top: 22px; }
 .home section.cta h2 { color: var(--green); }
 .home details.how { margin: 8px 0 4px; }

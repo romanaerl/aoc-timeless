@@ -11,6 +11,31 @@
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
   };
+
+  // ───── leaderboards this browser opened, listed at the top of the home page ─────
+  // Kept only in this browser (localStorage, not a cookie) and never sent anywhere; «forget» clears it.
+  const RECENT = 'aoc:recent', RECENT_MAX = 5;
+  // a private leaderboard's number is its owner's member id
+  const ownerName = (b, data) => { const o = data && Array.isArray(data.members) ? data.members.find(x => x.id === b) : null; return o ? S.displayName(o) : null; };
+  function recentList() {
+    const r = ls.get(RECENT);
+    if (Array.isArray(r)) return r.filter(e => e && Number.isInteger(e.b));
+    // no list yet: the leaderboards this browser already keeps data for, newest first
+    const found = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const mm = (localStorage.key(i) || '').match(/^aoc:(\d{1,12}):board:\d{4}$/);
+        if (!mm) continue;
+        const b = +mm[1], c = ls.get(mm[0]), at = c && c.receivedAt ? c.receivedAt * 1000 : 0;
+        if (!found[b] || at > found[b].at) found[b] = { b, at, owner: ownerName(b, c && c.data) || (found[b] && found[b].owner) || null };
+      }
+    } catch (e) { /* private mode */ }
+    return Object.values(found).sort((x, y) => y.at - x.at).slice(0, RECENT_MAX);
+  }
+  function remember(b, fields) {
+    const list = recentList(), old = list.find(e => e.b === b) || {};
+    ls.set(RECENT, [Object.assign({}, old, fields, { b, at: Date.now() })].concat(list.filter(e => e.b !== b)).slice(0, RECENT_MAX));
+  }
   async function getJSON(url, init) {
     const r = await fetch(url, Object.assign({ cache: 'no-store' }, init || {}));
     let body = null;
@@ -53,6 +78,17 @@
     document.title = 'Timeless leaderboard for Advent of Code';
     const form = $('h-make'), inp = $('h-link'), btn = $('h-btn'), msg = $('h-msg');
     const host = location.host;
+    // leaderboards opened in this browser before: one click back
+    const recent = recentList(), rbox = $('h-recent');
+    if (recent.length) {
+      rbox.innerHTML = '<span class="muted">You recently opened</span>'
+        + recent.map(e => '<a class="rc" href="/' + e.b + '/" data-gc="nav: recent board">'
+          + (e.owner ? esc(e.owner) + '’s leaderboard' : 'leaderboard') + ' <span class="muted">' + e.b + '</span>'
+          + (e.me ? ' <span class="tag me">you: ' + esc(e.me) + '</span>' : '') + '</a>').join('')
+        + '<button class="switch forget" type="button" id="h-forget" title="clear this list in this browser">forget</button>';
+      rbox.hidden = false;
+      $('h-forget').addEventListener('click', () => { ls.set(RECENT, []); rbox.hidden = true; track('recent: forget'); });
+    }
     // the button at the bottom: back up to the form, ready to paste
     document.querySelector('.cta-again a').addEventListener('click', ev => {
       ev.preventDefault();
@@ -168,6 +204,18 @@
       } catch (e) { /* the board request will report the server being down */ }
     }
 
+    // the home page lists this leaderboard as recently opened (this browser only)
+    function noteVisit(d) {
+      d = d || (state.boards[state.year] && state.boards[state.year].data);
+      if (!d || state.missing) return;
+      try {
+        const f = {}, owner = ownerName(BOARD, d), me = state.me != null && (d.members || []).find(x => x.id === state.me);
+        if (owner) f.owner = owner;
+        if (me || state.me == null) f.me = me ? S.displayName(me) : null;
+        remember(BOARD, f);
+      } catch (e) { /* remembering never breaks the board */ }
+    }
+
     const inflight = {};
     function loadBoard(year) {
       if (state.missing) return Promise.resolve();
@@ -181,6 +229,7 @@
           state.skew = d.serverTime - Date.now() / 1000;
           state.boards[year] = { data: d, receivedAt: d.serverTime, offline: false, loadedAt: Date.now() };
           if (d.fetchedAt) ls.set(K('board:' + year), { data: d, receivedAt: d.serverTime });
+          noteVisit(d);
         } catch (e) {
           const prev = state.boards[year] && state.boards[year].data ? state.boards[year] : ls.get(K('board:' + year));
           state.boards[year] = { data: prev ? prev.data : null, receivedAt: prev ? prev.receivedAt : null, offline: true, loadedAt: Date.now() };
@@ -531,7 +580,7 @@
         render();
       }
       else if (b.dataset.me) {
-        const id = +b.dataset.me; state.me = state.me === id ? null : id; ls.set(K('me'), state.me);
+        const id = +b.dataset.me; state.me = state.me === id ? null : id; ls.set(K('me'), state.me); noteVisit();
         track(state.me ? 'me: marked' : 'me: unmarked', 'name click');
         render();
       }
@@ -614,10 +663,10 @@
       else if (['board', 'race', 'years'].includes(c)) { setView(c); msg = 'view: ' + c; }
       else if (c === 'hai') { state.hai = !state.hai; msg = state.hai ? 'HAI shown, N went up' : 'HAI hidden'; }
       else if (c === 'me') {
-        if (arg === 'off') { state.me = null; ls.set(K('me'), null); msg = 'unmarked'; }
+        if (arg === 'off') { state.me = null; ls.set(K('me'), null); noteVisit(); msg = 'unmarked'; }
         else {
           const f = B && arg && B.members.find(mm => nm(mm).toLowerCase().includes(arg.toLowerCase()));
-          if (f) { state.me = f.id; ls.set(K('me'), f.id); msg = 'you are: ' + nm(f); } else { msg = 'no such member: ' + arg; err = true; }
+          if (f) { state.me = f.id; ls.set(K('me'), f.id); noteVisit(); msg = 'you are: ' + nm(f); } else { msg = 'no such member: ' + arg; err = true; }
         }
       }
       else { msg = 'command not found: ' + c + ' (try help)'; err = true; }

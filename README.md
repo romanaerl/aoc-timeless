@@ -8,6 +8,7 @@ We love Advent of Code and its private leaderboards. Timeless adds one more scor
 - `/<number>/` is that leaderboard's page. Anyone with the address can open it, for example `/123456/`.
 - The owner gets a **manage link** once (`/<number>/#manage=…`). With it the owner can mark HAI (heavy AI users) per year and replace the key. If the key stops working, pasting a fresh Read Only Link on the home page brings the page back.
 - **Lost the manage link?** Paste the Read Only Link on the home page again. The site answers «already here» and shows a «give me a new manage link» button. It works once, within 10 minutes, and the old manage link stops working. This is safe because only the owner of a leaderboard can create a working Read Only Link. The manage link is also remembered in any browser where it was opened. An admin can issue a new one on the server: `sudo -u aocapi python3 /opt/aoc-api/aoc_api.py manage-token <number>`.
+- **Recently opened.** The home page lists the last five leaderboards opened in this browser, with the owner's name and the member marked as «me», so nobody has to remember numbers. The list lives in the browser's localStorage (not a cookie) and is never sent to the server or to GoatCounter. «forget» clears it.
 
 ## How it is built
 
